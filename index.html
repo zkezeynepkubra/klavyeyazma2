@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="tr" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klavye Kahramanı</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;family=Comic+Neue:wght@400;700&amp;family=Baloo+2:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes bounce-in {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.5); }
+    }
+    
+    @keyframes slide-up {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-5deg); }
+      75% { transform: rotate(5deg); }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .bounce-in { animation: bounce-in 0.5s ease-out forwards; }
+    .sparkle { animation: sparkle 1s ease-in-out infinite; }
+    .slide-up { animation: slide-up 0.4s ease-out forwards; }
+    .wiggle { animation: wiggle 0.5s ease-in-out; }
+    
+    .error-word {
+      background: linear-gradient(180deg, transparent 60%, #fecaca 60%);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+    
+    .robot-card {
+      transition: all 0.3s ease;
+    }
+    
+    .robot-card:hover {
+      transform: scale(1.1) rotate(5deg);
+    }
+    
+    .btn-fun {
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    }
+    
+    .btn-fun:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+    }
+    
+    .btn-fun:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    }
+    
+    .text-editor {
+      min-height: 120px;
+      resize: none;
+      transition: all 0.3s ease;
+    }
+    
+    .text-editor:focus {
+      box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.3);
+    }
+    
+    .shape-btn {
+      transition: all 0.2s ease;
+    }
+    
+    .shape-btn:hover {
+      transform: scale(1.2);
+    }
+    
+    .instruction-box {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border-left: 4px solid #f59e0b;
+    }
+    
+    .monitor-frame {
+      background: linear-gradient(180deg, #374151 0%, #1f2937 100%);
+      border-radius: 20px;
+      padding: 12px;
+    }
+    
+    .monitor-screen {
+      background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 50%, #fce7f3 100%);
+      border-radius: 12px;
+    }
+    
+    .monitor-stand {
+      width: 60px;
+      height: 30px;
+      background: linear-gradient(180deg, #4b5563 0%, #374151 100%);
+      margin: 0 auto;
+      border-radius: 0 0 10px 10px;
+    }
+    
+    .monitor-base {
+      width: 100px;
+      height: 10px;
+      background: linear-gradient(180deg, #6b7280 0%, #4b5563 100%);
+      margin: 0 auto;
+      border-radius: 5px;
+    }
+    
+    .question-bubble {
+      position: relative;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .question-bubble::after {
+      content: '';
+      position: absolute;
+      right: -10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 10px solid transparent;
+      border-left-color: white;
+    }
+    
+    .progress-bar-fill {
+      transition: width 0.5s ease;
+    }
+    
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 12px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full overflow-auto">
+  <div id="app" class="min-h-full w-full bg-gradient-to-br from-blue-400 via-purple-400 to-pink-400 p-4"><!-- Header -->
+   <header class="text-center mb-4">
+    <h1 id="game-title" class="text-3xl md:text-4xl font-extrabold text-white drop-shadow-lg" style="font-family: 'Baloo 2', cursive;">🤖 Klavye Kahramanı 🎮</h1>
+    <p class="text-white/90 text-lg mt-1" style="font-family: 'Nunito', sans-serif;">Yaz, öğren ve robot topla!</p>
+   </header><!-- Progress Bar -->
+   <div class="max-w-4xl mx-auto mb-4">
+    <div class="bg-white/30 rounded-full h-6 p-1">
+     <div id="progress-bar" class="progress-bar-fill bg-gradient-to-r from-green-400 to-emerald-500 h-full rounded-full flex items-center justify-end pr-2" style="width: 0%;"><span id="progress-text" class="text-xs font-bold text-white">0/7</span>
+     </div>
+    </div>
+   </div><!-- Main Game Area -->
+   <div class="max-w-5xl mx-auto">
+    <div class="monitor-frame">
+     <div class="monitor-screen p-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4"><!-- Left: Question Area -->
+       <div class="lg:col-span-1">
+        <div class="question-bubble p-4 mb-4">
+         <div class="flex items-center gap-2 mb-3"><span class="text-3xl float-animation">🤖</span> <span class="font-bold text-purple-600" style="font-family: 'Baloo 2', cursive;">Robot Sordu:</span>
+         </div>
+         <p id="current-question" class="text-xl font-bold text-gray-800" style="font-family: 'Nunito', sans-serif;">Adın nedir?</p>
+         <div class="mt-2 text-sm text-gray-500">
+          Soru <span id="question-number">1</span>/7
+         </div>
+        </div><!-- Instruction Box -->
+        <div id="instruction-box" class="instruction-box rounded-xl p-3 mb-4 slide-up">
+         <div class="flex items-start gap-2"><span class="text-2xl">💡</span>
+          <div>
+           <p class="font-bold text-amber-800 text-sm" style="font-family: 'Nunito', sans-serif;">İpucu:</p>
+           <p id="instruction-text" class="text-amber-700 text-sm">Cevabını yazdıktan sonra "Kontrol Et" butonuna bas!</p>
+          </div>
+         </div>
+        </div><!-- Robot Collection Preview -->
+        <div class="bg-white/80 rounded-xl p-3">
+         <div class="flex items-center justify-between mb-2"><span class="font-bold text-purple-600" style="font-family: 'Baloo 2', cursive;">🏆 Robot Koleksiyonum</span> <button id="show-collection-btn" class="text-xs bg-purple-500 text-white px-2 py-1 rounded-full hover:bg-purple-600 transition"> Tümünü Gör </button>
+         </div>
+         <div id="robot-preview" class="flex flex-wrap gap-2"><span class="text-gray-400 text-sm">Henüz robot yok</span>
+         </div>
+        </div>
+       </div><!-- Right: Answer Area -->
+       <div class="lg:col-span-2"><!-- Toolbar -->
+        <div class="bg-white rounded-xl p-3 mb-3 shadow-md">
+         <div class="flex flex-wrap items-center gap-3"><!-- Font Family -->
+          <div class="flex items-center gap-1"><span class="text-sm">📝</span> <select id="font-select" class="text-sm border-2 border-purple-200 rounded-lg px-2 py-1 focus:outline-none focus:border-purple-400"> <option value="'Nunito', sans-serif">Nunito</option> <option value="'Comic Neue', cursive">Çizgi Roman</option> <option value="'Baloo 2', cursive">Baloo</option> <option value="Arial, sans-serif">Arial</option> </select>
+          </div><!-- Font Size -->
+          <div class="flex items-center gap-1"><span class="text-sm">🔤</span> <select id="size-select" class="text-sm border-2 border-purple-200 rounded-lg px-2 py-1 focus:outline-none focus:border-purple-400"> <option value="14">Küçük</option> <option value="18" selected>Normal</option> <option value="24">Büyük</option> <option value="32">Çok Büyük</option> </select>
+          </div><!-- Font Color -->
+          <div class="flex items-center gap-1"><span class="text-sm">🎨</span>
+           <div class="flex gap-1"><button data-color="#1f2937" class="color-btn w-6 h-6 rounded-full bg-gray-800 border-2 border-white shadow hover:scale-110 transition"></button> <button data-color="#dc2626" class="color-btn w-6 h-6 rounded-full bg-red-600 border-2 border-white shadow hover:scale-110 transition"></button> <button data-color="#2563eb" class="color-btn w-6 h-6 rounded-full bg-blue-600 border-2 border-white shadow hover:scale-110 transition"></button> <button data-color="#16a34a" class="color-btn w-6 h-6 rounded-full bg-green-600 border-2 border-white shadow hover:scale-110 transition"></button> <button data-color="#9333ea" class="color-btn w-6 h-6 rounded-full bg-purple-600 border-2 border-white shadow hover:scale-110 transition"></button> <button data-color="#ea580c" class="color-btn w-6 h-6 rounded-full bg-orange-600 border-2 border-white shadow hover:scale-110 transition"></button>
+           </div>
+          </div><!-- Shapes -->
+          <div class="flex items-center gap-1 border-l-2 border-gray-200 pl-3"><span class="text-sm">✨</span> <button data-shape="⭐" class="shape-btn text-xl hover:scale-125 transition">⭐</button> <button data-shape="❤️" class="shape-btn text-xl hover:scale-125 transition">❤️</button> <button data-shape="🔵" class="shape-btn text-xl hover:scale-125 transition">🔵</button> <button data-shape="🌟" class="shape-btn text-xl hover:scale-125 transition">🌟</button> <button data-shape="🎈" class="shape-btn text-xl hover:scale-125 transition">🎈</button>
+          </div>
+         </div>
+        </div><!-- Text Editor -->
+        <div class="bg-white rounded-xl p-4 shadow-md mb-3"><textarea id="answer-input" class="text-editor w-full border-2 border-gray-200 rounded-xl p-3 focus:outline-none focus:border-purple-400" placeholder="Cevabını buraya yaz..." style="font-family: 'Nunito', sans-serif; font-size: 18px;"></textarea> <!-- Error Display -->
+         <div id="error-display" class="hidden mt-3 p-3 bg-red-50 border-2 border-red-200 rounded-xl">
+          <div class="flex items-center gap-2 mb-2"><span class="text-xl">🔍</span> <span class="font-bold text-red-600">Hata Bulundu!</span>
+          </div>
+          <p id="error-message" class="text-red-600 text-sm"></p>
+         </div><!-- Success Display -->
+         <div id="success-display" class="hidden mt-3 p-3 bg-green-50 border-2 border-green-200 rounded-xl">
+          <div class="flex items-center gap-2"><span class="text-2xl sparkle">🌟</span> <span id="success-message" class="font-bold text-green-600 text-lg">Harika! Çok güzel yazdın!</span> <span class="text-2xl sparkle">🌟</span>
+          </div>
+         </div>
+        </div><!-- Action Buttons -->
+        <div class="flex flex-wrap gap-3 justify-center"><button id="check-btn" class="btn-fun bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold px-6 py-3 rounded-xl text-lg" style="font-family: 'Baloo 2', cursive;"> ✅ Kontrol Et </button> <button id="clear-btn" class="btn-fun bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold px-6 py-3 rounded-xl text-lg" style="font-family: 'Baloo 2', cursive;"> 🗑️ Temizle </button> <button id="next-btn" class="btn-fun bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold px-6 py-3 rounded-xl text-lg hidden" style="font-family: 'Baloo 2', cursive;"> ➡️ Sonraki Soru </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Monitor Stand -->
+    <div class="monitor-stand"></div>
+    <div class="monitor-base"></div>
+   </div><!-- Robot Reward Modal -->
+   <div id="robot-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-3xl p-6 max-w-sm mx-4 text-center bounce-in">
+     <div class="text-6xl mb-4" id="reward-robot">
+      🤖
+     </div>
+     <h2 class="text-2xl font-extrabold text-purple-600 mb-2" style="font-family: 'Baloo 2', cursive;">Tebrikler! 🎉</h2>
+     <p class="text-gray-600 mb-2">Yeni bir robot kazandın:</p>
+     <p id="robot-name" class="text-xl font-bold text-pink-500 mb-4">Süper Robot</p><button id="close-modal-btn" class="btn-fun bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold px-6 py-3 rounded-xl"> Harika! 🚀 </button>
+    </div>
+   </div><!-- Collection Modal -->
+   <div id="collection-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-3xl p-6 max-w-md mx-4 w-full bounce-in">
+     <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-extrabold text-purple-600" style="font-family: 'Baloo 2', cursive;">🏆 Robot Koleksiyonum</h2><button id="close-collection-btn" class="text-2xl hover:scale-110 transition">❌</button>
+     </div>
+     <div id="collection-grid" class="collection-grid min-h-[100px]">
+      <p class="text-gray-400 col-span-full text-center">Henüz robot kazanmadın. Soruları cevapla!</p>
+     </div>
+     <div class="mt-4 text-center">
+      <p class="text-sm text-gray-500">Toplam: <span id="total-robots" class="font-bold text-purple-600">0</span> robot</p>
+     </div>
+    </div>
+   </div><!-- Game Complete Modal -->
+   <div id="complete-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+    <div class="bg-gradient-to-br from-yellow-100 to-orange-100 rounded-3xl p-8 max-w-md mx-4 text-center bounce-in">
+     <div class="text-6xl mb-4">
+      🏆🎊🏆
+     </div>
+     <h2 class="text-3xl font-extrabold text-orange-600 mb-4" style="font-family: 'Baloo 2', cursive;">Süper! Tüm Soruları Tamamladın!</h2>
+     <p class="text-gray-700 mb-4">Artık bir Klavye Kahramanısın!</p>
+     <div id="final-robots" class="flex flex-wrap justify-center gap-2 mb-4"></div><button id="restart-btn" class="btn-fun bg-gradient-to-r from-green-500 to-emerald-600 text-white font-bold px-6 py-3 rounded-xl text-lg"> 🔄 Tekrar Oyna </button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Questions data
+    const questions = [
+      { 
+        question: "Adın nedir?", 
+        instruction: "Cevabını yazdıktan sonra 'Kontrol Et' butonuna bas!",
+        robot: { emoji: "🤖", name: "Mavi Robot" }
+      },
+      { 
+        question: "En sevdiğin renk nedir?", 
+        instruction: "Bu cevabı BÜYÜK HARFLERLE yaz!",
+        requireUppercase: true,
+        robot: { emoji: "🦾", name: "Güçlü Robot" }
+      },
+      { 
+        question: "En sevdiğin çizgi film nedir?", 
+        instruction: "Cümlenin sonuna nokta koymayı unutma!",
+        robot: { emoji: "🤖", name: "Eğlenceli Robot" }
+      },
+      { 
+        question: "En sevdiğin ders nedir?", 
+        instruction: "Cevabını düzgün ve okunaklı yaz!",
+        robot: { emoji: "🦿", name: "Akıllı Robot" }
+      },
+      { 
+        question: "En sevdiğin oyun nedir?", 
+        instruction: "Oyunun adını doğru yaz, kontrol et!",
+        robot: { emoji: "🔧", name: "Tamirci Robot" }
+      },
+      { 
+        question: "En sevdiğin hayvan nedir?", 
+        instruction: "Hayvanın adını küçük harfle başlat!",
+        requireLowercase: true,
+        robot: { emoji: "⚙️", name: "Mekanik Robot" }
+      },
+      { 
+        question: "En sevdiğin bilişim/bilgisayar terimi nedir?", 
+        instruction: "Bildiğin bir bilgisayar kelimesi yaz! (örn: klavye, fare, ekran)",
+        robot: { emoji: "🤖", name: "Bilgisayar Robotu" }
+      }
+    ];
+
+    // Common misspellings to check
+    const commonErrors = {
+      'mavı': 'mavi', 'yesil': 'yeşil', 'kırmzı': 'kırmızı', 'sari': 'sarı',
+      'beyax': 'beyaz', 'siyha': 'siyah', 'turuncu': 'turuncu', 'pempe': 'pembe',
+      'oynmak': 'oynamak', 'seviorm': 'seviyorum', 'benım': 'benim', 'senın': 'senin',
+      'güzle': 'güzel', 'iyı': 'iyi', 'kotü': 'kötü', 'buyuk': 'büyük', 'kucuk': 'küçük'
+    };
+
+    // App state
+    let currentQuestionIndex = 0;
+    let earnedRobots = [];
+    let isLoading = false;
+
+    // Default config
+    const defaultConfig = {
+      game_title: "🤖 Klavye Kahramanı 🎮",
+      success_message: "Harika! Çok güzel yazdın!",
+      background_color: "#60a5fa",
+      secondary_color: "#ffffff",
+      text_color: "#1f2937",
+      primary_action: "#22c55e",
+      secondary_action: "#9333ea"
+    };
+
+    // DOM Elements
+    const answerInput = document.getElementById('answer-input');
+    const currentQuestionEl = document.getElementById('current-question');
+    const questionNumberEl = document.getElementById('question-number');
+    const instructionTextEl = document.getElementById('instruction-text');
+    const errorDisplay = document.getElementById('error-display');
+    const errorMessage = document.getElementById('error-message');
+    const successDisplay = document.getElementById('success-display');
+    const successMessage = document.getElementById('success-message');
+    const checkBtn = document.getElementById('check-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const robotModal = document.getElementById('robot-modal');
+    const rewardRobot = document.getElementById('reward-robot');
+    const robotName = document.getElementById('robot-name');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const collectionModal = document.getElementById('collection-modal');
+    const showCollectionBtn = document.getElementById('show-collection-btn');
+    const closeCollectionBtn = document.getElementById('close-collection-btn');
+    const collectionGrid = document.getElementById('collection-grid');
+    const robotPreview = document.getElementById('robot-preview');
+    const totalRobots = document.getElementById('total-robots');
+    const completeModal = document.getElementById('complete-modal');
+    const finalRobots = document.getElementById('final-robots');
+    const restartBtn = document.getElementById('restart-btn');
+    const fontSelect = document.getElementById('font-select');
+    const sizeSelect = document.getElementById('size-select');
+    const gameTitle = document.getElementById('game-title');
+
+    // Initialize Element SDK
+    window.elementSdk.init({
+      defaultConfig,
+      onConfigChange: async (config) => {
+        gameTitle.textContent = config.game_title || defaultConfig.game_title;
+        successMessage.textContent = config.success_message || defaultConfig.success_message;
+        
+        document.body.querySelector('#app').style.background = 
+          `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color}, ${config.secondary_action || defaultConfig.secondary_action}, #f472b6)`;
+      },
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => window.elementSdk.setConfig({ background_color: value })
+          },
+          {
+            get: () => config.secondary_color || defaultConfig.secondary_color,
+            set: (value) => window.elementSdk.setConfig({ secondary_color: value })
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => window.elementSdk.setConfig({ text_color: value })
+          },
+          {
+            get: () => config.primary_action || defaultConfig.primary_action,
+            set: (value) => window.elementSdk.setConfig({ primary_action: value })
+          },
+          {
+            get: () => config.secondary_action || defaultConfig.secondary_action,
+            set: (value) => window.elementSdk.setConfig({ secondary_action: value })
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      mapToEditPanelValues: (config) => new Map([
+        ["game_title", config.game_title || defaultConfig.game_title],
+        ["success_message", config.success_message || defaultConfig.success_message]
+      ])
+    });
+
+    // Data handler for robot collection
+    const dataHandler = {
+      onDataChanged(data) {
+        earnedRobots = data;
+        updateRobotPreview();
+        updateCollectionGrid();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSdk() {
+      const result = await window.dataSdk.init(dataHandler);
+      if (!result.isOk) {
+        console.error("Failed to initialize data SDK");
+      }
+    }
+
+    initDataSdk();
+
+    // Update robot preview in sidebar
+    function updateRobotPreview() {
+      if (earnedRobots.length === 0) {
+        robotPreview.innerHTML = '<span class="text-gray-400 text-sm">Henüz robot yok</span>';
+      } else {
+        robotPreview.innerHTML = earnedRobots.slice(0, 5).map(robot => 
+          `<span class="text-2xl robot-card inline-block cursor-pointer" title="${robot.robot_name}">${robot.robot_emoji}</span>`
+        ).join('');
+        if (earnedRobots.length > 5) {
+          robotPreview.innerHTML += `<span class="text-sm text-purple-600 font-bold">+${earnedRobots.length - 5}</span>`;
+        }
+      }
+    }
+
+    // Update collection grid in modal
+    function updateCollectionGrid() {
+      totalRobots.textContent = earnedRobots.length;
+      if (earnedRobots.length === 0) {
+        collectionGrid.innerHTML = '<p class="text-gray-400 col-span-full text-center">Henüz robot kazanmadın. Soruları cevapla!</p>';
+      } else {
+        collectionGrid.innerHTML = earnedRobots.map(robot => `
+          <div class="robot-card bg-gradient-to-br from-purple-100 to-pink-100 rounded-xl p-3 text-center">
+            <span class="text-3xl block mb-1">${robot.robot_emoji}</span>
+            <span class="text-xs font-bold text-purple-600">${robot.robot_name}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Load current question
+    function loadQuestion() {
+      const q = questions[currentQuestionIndex];
+      currentQuestionEl.textContent = q.question;
+      questionNumberEl.textContent = currentQuestionIndex + 1;
+      instructionTextEl.textContent = q.instruction;
+      
+      // Reset UI
+      answerInput.value = '';
+      errorDisplay.classList.add('hidden');
+      successDisplay.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+      checkBtn.classList.remove('hidden');
+      
+      // Update progress
+      updateProgress();
+      
+      // Add slide animation
+      document.getElementById('instruction-box').classList.remove('slide-up');
+      setTimeout(() => {
+        document.getElementById('instruction-box').classList.add('slide-up');
+      }, 10);
+    }
+
+    // Update progress bar
+    function updateProgress() {
+      const completed = earnedRobots.length;
+      const percentage = (completed / questions.length) * 100;
+      progressBar.style.width = percentage + '%';
+      progressText.textContent = `${completed}/${questions.length}`;
+    }
+
+    // Check answer
+    function checkAnswer() {
+      const answer = answerInput.value.trim();
+      const q = questions[currentQuestionIndex];
+      
+      // Reset displays
+      errorDisplay.classList.add('hidden');
+      successDisplay.classList.add('hidden');
+      
+      if (answer.length === 0) {
+        showError("Lütfen bir cevap yaz!");
+        return;
+      }
+      
+      if (answer.length < 2) {
+        showError("Cevabın çok kısa! Biraz daha yaz.");
+        return;
+      }
+      
+      // Check for common spelling errors
+      const words = answer.toLowerCase().split(/\s+/);
+      let hasError = false;
+      let errorWords = [];
+      
+      words.forEach(word => {
+        if (commonErrors[word]) {
+          hasError = true;
+          errorWords.push(`"${word}" → "${commonErrors[word]}" olmalı`);
+        }
+      });
+      
+      if (hasError) {
+        showError(`Yazım hatası bulundu! ${errorWords.join(', ')}`);
+        return;
+      }
+      
+      // Check uppercase requirement
+      if (q.requireUppercase && answer !== answer.toUpperCase()) {
+        showError("Bu cevabı BÜYÜK HARFLERLE yazman gerekiyor!");
+        return;
+      }
+      
+      // Check lowercase requirement
+      if (q.requireLowercase && answer[0] === answer[0].toUpperCase()) {
+        showError("Cevabın küçük harfle başlamalı!");
+        return;
+      }
+      
+      // Success!
+      showSuccess();
+      awardRobot(q.robot);
+    }
+
+    // Show error
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorDisplay.classList.remove('hidden');
+      errorDisplay.classList.add('wiggle');
+      setTimeout(() => errorDisplay.classList.remove('wiggle'), 500);
+    }
+
+    // Show success
+    function showSuccess() {
+      successDisplay.classList.remove('hidden');
+      checkBtn.classList.add('hidden');
+      
+      if (currentQuestionIndex < questions.length - 1) {
+        nextBtn.classList.remove('hidden');
+      }
+    }
+
+    // Award robot
+    async function awardRobot(robot) {
+      // Check limit
+      if (earnedRobots.length >= 999) {
+        showError("Robot koleksiyonun dolu! Maksimum 999 robot toplayabilirsin.");
+        return;
+      }
+      
+      // Check if already earned this robot for this question
+      const robotId = `robot_q${currentQuestionIndex}`;
+      const alreadyEarned = earnedRobots.some(r => r.robot_id === robotId);
+      
+      if (!alreadyEarned) {
+        isLoading = true;
+        checkBtn.disabled = true;
+        
+        const result = await window.dataSdk.create({
+          robot_id: robotId,
+          robot_name: robot.name,
+          robot_emoji: robot.emoji,
+          earned_at: new Date().toISOString()
+        });
+        
+        isLoading = false;
+        checkBtn.disabled = false;
+        
+        if (result.isOk) {
+          // Show robot modal
+          rewardRobot.textContent = robot.emoji;
+          robotName.textContent = robot.name;
+          robotModal.classList.remove('hidden');
+        }
+      }
+      
+      // Check if game complete
+      if (currentQuestionIndex === questions.length - 1) {
+        setTimeout(() => {
+          showGameComplete();
+        }, 1500);
+      }
+    }
+
+    // Show game complete
+    function showGameComplete() {
+      finalRobots.innerHTML = earnedRobots.map(r => 
+        `<span class="text-3xl">${r.robot_emoji}</span>`
+      ).join('');
+      completeModal.classList.remove('hidden');
+    }
+
+    // Font controls
+    fontSelect.addEventListener('change', () => {
+      answerInput.style.fontFamily = fontSelect.value;
+    });
+
+    sizeSelect.addEventListener('change', () => {
+      answerInput.style.fontSize = sizeSelect.value + 'px';
+    });
+
+    // Color buttons
+    document.querySelectorAll('.color-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const color = btn.dataset.color;
+        answerInput.style.color = color;
+      });
+    });
+
+    // Shape buttons
+    document.querySelectorAll('.shape-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const shape = btn.dataset.shape;
+        const start = answerInput.selectionStart;
+        const end = answerInput.selectionEnd;
+        const text = answerInput.value;
+        answerInput.value = text.substring(0, start) + shape + text.substring(end);
+        answerInput.focus();
+        answerInput.selectionStart = answerInput.selectionEnd = start + shape.length;
+      });
+    });
+
+    // Event listeners
+    checkBtn.addEventListener('click', checkAnswer);
+    
+    clearBtn.addEventListener('click', () => {
+      answerInput.value = '';
+      errorDisplay.classList.add('hidden');
+      successDisplay.classList.add('hidden');
+      answerInput.focus();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentQuestionIndex++;
+      loadQuestion();
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      robotModal.classList.add('hidden');
+    });
+
+    showCollectionBtn.addEventListener('click', () => {
+      collectionModal.classList.remove('hidden');
+    });
+
+    closeCollectionBtn.addEventListener('click', () => {
+      collectionModal.classList.add('hidden');
+    });
+
+    restartBtn.addEventListener('click', () => {
+      currentQuestionIndex = 0;
+      completeModal.classList.add('hidden');
+      loadQuestion();
+    });
+
+    // Allow Enter key to check answer
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!checkBtn.classList.contains('hidden')) {
+          checkAnswer();
+        }
+      }
+    });
+
+    // Initial load
+    loadQuestion();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d9c18a375785153',t:'MTc3MzA4MDQ1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
